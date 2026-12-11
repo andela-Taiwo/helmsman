@@ -1,0 +1,25 @@
+# Invariants
+
+These are the properties that make the system correct. Every one is pinned by a test, and by
+a canary that breaks the implementation and shows the test failing.
+
+| # | Invariant | Where |
+|---|---|---|
+| R1 | A pod's request never exceeds the allocatable of the node it is placed on | `test_scheduling_never_exceeds_allocatable_or_places_a_pod_twice` |
+| R2 | No pod is placed on two nodes | same property test |
+| R3 | Scheduling is deterministic: the same cluster and pod give the same node | `test_the_choice_is_deterministic_when_nodes_are_identical` |
+| R4 | A not-ready node is never chosen | `test_a_not_ready_node_is_not_used` |
+| R5 | A taint blocks a pod unless a toleration covers it | `test_a_taint_blocks_a_pod_without_a_toleration` |
+| R6 | Reconcile is idempotent: a second run with unchanged desired state writes nothing | milestone 3 |
+| R7 | A pod is rescheduled exactly once when its node is lost | milestone 4 |
+| R8 | A rolling update never drops below the availability floor | milestone 5 |
+| R9 | Every state change appends an event with a reason | milestone 3 |
+| R10 | Two schedulers racing cannot both claim the same pod | milestone 2 |
+
+## Rules of the codebase
+
+- No wall clock: time comes from an injected clock, so a test can advance it.
+- No unseeded randomness: simulations take a seed.
+- No unordered iteration where order affects the outcome (sets of nodes, dict iteration in
+  scoring). Sort explicitly.
+- A test that sleeps, retries, or depends on timing is a bug in the test or the simulator.
