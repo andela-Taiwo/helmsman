@@ -5,7 +5,8 @@ Two properties matter more than the schema:
 - a failed transaction leaves no trace, and
 - claiming a pod is a single conditional UPDATE, so two schedulers racing cannot both win.
 
-The store has no scheduling logic; it records what happened and appends an event for it.
+The store has no scheduling or reconciliation logic; it records what happened and appends an
+event describing it.
 """
 
 from __future__ import annotations
@@ -20,7 +21,15 @@ from pathlib import Path
 from typing import Any, Self
 
 from miniorch.clock import Clock, SystemClock
-from miniorch.models import Node, Pod, PodPhase, Resources, Taint, Toleration
+from miniorch.models import (
+    Deployment,
+    Node,
+    Pod,
+    PodPhase,
+    Resources,
+    Taint,
+    Toleration,
+)
 
 SCHEMA = """
 create table if not exists nodes (
@@ -37,7 +46,15 @@ create table if not exists pods (
     memory_bytes integer not null,
     tolerations text not null,
     node_name text,
-    phase text not null
+    phase text not null,
+    owner text
+);
+create table if not exists deployments (
+    name text primary key,
+    replicas integer not null,
+    cpu_millis integer not null,
+    memory_bytes integer not null,
+    tolerations text not null
 );
 create table if not exists events (
     id integer primary key autoincrement,
@@ -83,14 +100,17 @@ def _load_tolerations(raw: str) -> tuple[Toleration, ...]:
     items: list[dict[str, Any]] = json.loads(raw)
     return tuple(
         Toleration(
-            key=item["key"], operator=item["operator"], value=item["value"], effect=item["effect"]
+            key=item["key"],
+            operator=item["operator"],
+            value=item["value"],
+            effect=item["effect"],
         )
         for item in items
     )
 
 
 class Transaction:
-    """The write surface. Used through `Store.transaction()`."""
+    """The write surface, used through `Store.transaction()`."""
 
     def __init__(self, connection: sqlite3.Connection, clock: Clock) -> None:
         self._connection = connection
@@ -115,10 +135,11 @@ class Transaction:
         self._event("NodeRegistered", node.name, "Registered", "")
 
     def put_pod(self, pod: Pod) -> None:
-        # An already claimed pod is not overwritten: its placement is a fact.
+        # A claimed pod is not overwritten: its placement is a fact, not a suggestion.
         self._connection.execute(
-            "insert into pods (name, cpu_millis, memory_bytes, tolerations, node_name, phase) "
-            "values (?, ?, ?, ?, ?, ?) "
+            "insert into pods "
+            "(name, cpu_millis, memory_bytes, tolerations, node_name, phase, owner) "
+            "values (?, ?, ?, ?, ?, ?, ?) "
             "on conflict(name) do update set cpu_millis=excluded.cpu_millis, "
             "memory_bytes=excluded.memory_bytes, tolerations=excluded.tolerations "
             "where pods.node_name is null",
@@ -129,9 +150,31 @@ class Transaction:
                 _dump_tolerations(pod.tolerations),
                 pod.node_name,
                 pod.phase.value,
+                pod.owner,
             ),
         )
-        self._event("PodCreated", pod.name, "Created", "")
+        self._event("PodCreated", pod.name, "Created", pod.owner or "")
+
+    def put_deployment(self, deployment: Deployment) -> None:
+        self._connection.execute(
+            "insert into deployments (name, replicas, cpu_millis, memory_bytes, tolerations) "
+            "values (?, ?, ?, ?, ?) "
+            "on conflict(name) do update set replicas=excluded.replicas, "
+            "cpu_millis=excluded.cpu_millis, memory_bytes=excluded.memory_bytes, "
+            "tolerations=excluded.tolerations",
+            (
+                deployment.name,
+                deployment.replicas,
+                deployment.request.cpu_millis,
+                deployment.request.memory_bytes,
+                _dump_tolerations(deployment.tolerations),
+            ),
+        )
+        self._event("DeploymentApplied", deployment.name, "Applied", str(deployment.replicas))
+
+    def delete_pod(self, pod_name: str, reason: str) -> None:
+        self._connection.execute("delete from pods where name = ?", (pod_name,))
+        self._event("PodDeleted", pod_name, reason, "")
 
     def claim_pod(self, pod_name: str, node_name: str) -> bool:
         cursor = self._connection.execute(
@@ -189,6 +232,14 @@ class Store:
         with self.transaction() as tx:
             tx.put_pod(pod)
 
+    def put_deployment(self, deployment: Deployment) -> None:
+        with self.transaction() as tx:
+            tx.put_deployment(deployment)
+
+    def delete_pod(self, pod_name: str, reason: str = "Deleted") -> None:
+        with self.transaction() as tx:
+            tx.delete_pod(pod_name, reason)
+
     def claim_pod(self, pod_name: str, node_name: str) -> bool:
         with self.transaction() as tx:
             return tx.claim_pod(pod_name, node_name)
@@ -208,6 +259,10 @@ class Store:
     def list_pods(self) -> list[Pod]:
         rows = self._connection.execute("select * from pods order by name").fetchall()
         return [_pod(row) for row in rows]
+
+    def list_deployments(self) -> list[Deployment]:
+        rows = self._connection.execute("select * from deployments order by name").fetchall()
+        return [_deployment(row) for row in rows]
 
     def events(self) -> list[Event]:
         rows = self._connection.execute("select * from events order by id").fetchall()
@@ -241,4 +296,14 @@ def _pod(row: sqlite3.Row) -> Pod:
         tolerations=_load_tolerations(row["tolerations"]),
         node_name=row["node_name"],
         phase=PodPhase(row["phase"]),
+        owner=row["owner"],
+    )
+
+
+def _deployment(row: sqlite3.Row) -> Deployment:
+    return Deployment(
+        name=row["name"],
+        replicas=row["replicas"],
+        request=Resources(row["cpu_millis"], row["memory_bytes"]),
+        tolerations=_load_tolerations(row["tolerations"]),
     )

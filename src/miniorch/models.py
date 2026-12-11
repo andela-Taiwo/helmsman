@@ -89,3 +89,18 @@ class Pod:
     tolerations: tuple[Toleration, ...] = ()
     node_name: str | None = None
     phase: PodPhase = PodPhase.PENDING
+    owner: str | None = None
+
+
+@dataclass(frozen=True, slots=True)
+class Deployment:
+    """Desired state: N pods with this shape. The controller owns the difference."""
+
+    name: str
+    replicas: int
+    request: Resources
+    tolerations: tuple[Toleration, ...] = ()
+
+    def __post_init__(self) -> None:
+        if self.replicas < 0:
+            raise ValueError("replicas must not be negative")

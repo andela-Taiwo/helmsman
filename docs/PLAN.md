@@ -23,7 +23,7 @@ says so.
       transaction; the store has no scheduling logic.
 - [x] **2. Scheduler loop.** Pending pods are placed; `used` is derived from the store, not
       passed in; a placement is a transaction, so two schedulers cannot both take a node.
-- [ ] **3. Reconcile.** Deployment → ReplicaSet → Pods; idempotent by construction (desired
+- [x] **3. Reconcile.** Deployment → ReplicaSet → Pods; idempotent by construction (desired
       vs observed diff, no counters).
 - [ ] **4. Node failure.** A node that stops heartbeating is marked NotReady, its pods are
       deleted and recreated elsewhere; a test kills a node and asserts every pod lands once.
