@@ -4,10 +4,10 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from miniorch.clock import VirtualClock
-from miniorch.loop import SchedulerLoop
-from miniorch.models import Node, Pod, PodPhase, Resources
-from miniorch.store import Store
+from helmsman.clock import VirtualClock
+from helmsman.loop import SchedulerLoop
+from helmsman.models import Node, Pod, PodPhase, Resources
+from helmsman.store import Store
 
 
 def make(tmp_path: Path) -> Store:

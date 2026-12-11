@@ -4,15 +4,15 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from miniorch.clock import VirtualClock
-from miniorch.controller import reconcile
-from miniorch.models import Deployment, Resources
-from miniorch.store import Store
+from helmsman.clock import VirtualClock
+from helmsman.controller import reconcile
+from helmsman.models import Deployment, Resources
+from helmsman.store import Store
 
 
 def make(tmp_path: Path) -> Store:
     s = Store(tmp_path / "state.db", clock=VirtualClock())
-    s.put_node(__import__("miniorch.models", fromlist=["Node"]).Node("n1", Resources(10000, 10000)))
+    s.put_node(__import__("helmsman.models", fromlist=["Node"]).Node("n1", Resources(10000, 10000)))
     return s
 
 

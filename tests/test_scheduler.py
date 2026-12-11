@@ -3,8 +3,8 @@ from __future__ import annotations
 from hypothesis import given, settings
 from hypothesis import strategies as st
 
-from miniorch.models import Node, Pod, Resources, Taint, Toleration
-from miniorch.scheduler import Strategy, schedule
+from helmsman.models import Node, Pod, Resources, Taint, Toleration
+from helmsman.scheduler import Strategy, schedule
 
 
 def node(

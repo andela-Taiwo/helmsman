@@ -8,9 +8,9 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
-from miniorch.models import Resources
-from miniorch.scheduler import Strategy, schedule
-from miniorch.store import Store
+from helmsman.models import Resources
+from helmsman.scheduler import Strategy, schedule
+from helmsman.store import Store
 
 
 @dataclass

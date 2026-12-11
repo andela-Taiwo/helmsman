@@ -15,7 +15,7 @@ from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 from enum import StrEnum
 
-from miniorch.models import Node, Pod, Resources, tolerates
+from helmsman.models import Node, Pod, Resources, tolerates
 
 
 class Strategy(StrEnum):

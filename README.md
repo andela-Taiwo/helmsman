@@ -1,4 +1,4 @@
-# Mini-orchestrator
+# Helmsman
 
 Declarative container orchestration on a simulated cluster: an API server, a scheduler, a
 set of controllers, simulated nodes, and a CLI. "Kubernetes in a box" means the ideas —

@@ -13,8 +13,8 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
-from miniorch.models import Deployment, Pod
-from miniorch.store import Store
+from helmsman.models import Deployment, Pod
+from helmsman.store import Store
 
 
 @dataclass(frozen=True, slots=True)

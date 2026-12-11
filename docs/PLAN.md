@@ -1,4 +1,4 @@
-# Plan: mini-orchestrator
+# Plan: Helmsman
 
 ## Core slice (what "built" means here)
 
@@ -75,7 +75,7 @@ scenario", never "correct".
   blocked it (R12).
 - **Pods on a node that no longer exists are never rescheduled.** The scheduler loop ignores
   pods whose `node_name` is not a known node; milestone 5 must handle them.
-- **`make run` points at an API that does not exist yet** (`uvicorn miniorch.api:app`, and
+- **`make run` points at an API that does not exist yet** (`uvicorn helmsman.api:app`, and
   neither uvicorn nor FastAPI is a dependency). Remove the target until milestone 9.
 
 ## Milestones

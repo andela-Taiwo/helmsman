@@ -15,8 +15,8 @@ class Strategy(StrEnum):
 
 
 class Settings(BaseSettings):
-    model_config = SettingsConfigDict(env_prefix="MINIORCH_", env_file=".env", extra="ignore")
+    model_config = SettingsConfigDict(env_prefix="HELMSMAN_", env_file=".env", extra="ignore")
 
-    state_path: Path = Path("./miniorch.db")
+    state_path: Path = Path("./helmsman.db")
     scheduler_strategy: Strategy = Strategy.LEAST_ALLOCATED
     node_count: int = Field(default=3, ge=1)

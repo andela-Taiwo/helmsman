@@ -27,4 +27,4 @@ test: ## Tests
 	$(UV) run pytest -q
 
 run: ## Start the API server
-	$(UV) run uvicorn miniorch.api:app --reload --port 8080
+	$(UV) run uvicorn helmsman.api:app --reload --port 8080

@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from typing import Literal
 
-from miniorch.models import Taint, Toleration, tolerates
+from helmsman.models import Taint, Toleration, tolerates
 
 Effect = Literal["NoSchedule", "NoExecute", "PreferNoSchedule"]
 

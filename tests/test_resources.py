@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import pytest
 
-from miniorch.models import Resources
+from helmsman.models import Resources
 
 
 def test_resources_are_measured_in_millicores_and_bytes() -> None:
