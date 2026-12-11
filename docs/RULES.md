@@ -1,7 +1,8 @@
 # Invariants
 
-These are the properties that make the system correct. Every one is pinned by a test, and by
-a canary that breaks the implementation and shows the test failing.
+These are the properties that make the system correct. Every one is pinned by a test, checked
+in every reachable state by the explorer where it concerns interleavings, and guarded by a
+canary that breaks the implementation and shows the test failing.
 
 | # | Invariant | Where |
 |---|---|---|
@@ -10,11 +11,13 @@ a canary that breaks the implementation and shows the test failing.
 | R3 | Scheduling is deterministic: the same cluster and pod give the same node | `test_the_choice_is_deterministic_when_nodes_are_identical` |
 | R4 | A not-ready node is never chosen | `test_a_not_ready_node_is_not_used` |
 | R5 | A taint blocks a pod unless a toleration covers it | `test_a_taint_blocks_a_pod_without_a_toleration` |
-| R6 | Reconcile is idempotent: a second run with unchanged desired state writes nothing | milestone 3 |
+| R6 | Reconcile is idempotent: a second run with unchanged desired state writes nothing | milestone 3 (broken at 10+ replicas, see PLAN) |
 | R7 | A pod is rescheduled exactly once when its node is lost | milestone 4 |
 | R8 | A rolling update never drops below the availability floor | milestone 5 |
 | R9 | Every state change appends an event with a reason | `test_every_change_appends_an_event` |
 | R10 | Two schedulers racing cannot both claim the same pod | `test_claiming_a_pod_is_exclusive` |
+| R11 | Reconcile converges: with no further faults, it reaches a state where the next pass writes nothing, within a bounded number of passes | milestone 4 (exploration) |
+| R12 | A pending pod's reason names what blocked it (no room, a taint, a not-ready node) | milestone 4 |
 
 ## Rules of the codebase
 
