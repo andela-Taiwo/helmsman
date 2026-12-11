@@ -19,9 +19,9 @@ says so.
 
 - [x] **0. Foundation.** Configuration, resource model, taints/tolerations, scheduling
       predicates, property test for over-commitment. 18 tests.
-- [ ] **1. State store.** SQLite with nodes, pods, deployments; every write in one
+- [x] **1. State store.** SQLite with nodes, pods, deployments; every write in one
       transaction; the store has no scheduling logic.
-- [ ] **2. Scheduler loop.** Pending pods are placed; `used` is derived from the store, not
+- [x] **2. Scheduler loop.** Pending pods are placed; `used` is derived from the store, not
       passed in; a placement is a transaction, so two schedulers cannot both take a node.
 - [ ] **3. Reconcile.** Deployment → ReplicaSet → Pods; idempotent by construction (desired
       vs observed diff, no counters).

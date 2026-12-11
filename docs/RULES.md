@@ -13,8 +13,8 @@ a canary that breaks the implementation and shows the test failing.
 | R6 | Reconcile is idempotent: a second run with unchanged desired state writes nothing | milestone 3 |
 | R7 | A pod is rescheduled exactly once when its node is lost | milestone 4 |
 | R8 | A rolling update never drops below the availability floor | milestone 5 |
-| R9 | Every state change appends an event with a reason | milestone 3 |
-| R10 | Two schedulers racing cannot both claim the same pod | milestone 2 |
+| R9 | Every state change appends an event with a reason | `test_every_change_appends_an_event` |
+| R10 | Two schedulers racing cannot both claim the same pod | `test_claiming_a_pod_is_exclusive` |
 
 ## Rules of the codebase
 
