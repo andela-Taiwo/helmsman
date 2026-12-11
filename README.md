@@ -1,0 +1,16 @@
+# Mini-orchestrator
+
+Declarative container orchestration on a simulated cluster: an API server, a scheduler, a
+set of controllers, simulated nodes, and a CLI. "Kubernetes in a box" means the ideas —
+reconciliation, scheduling, rolling updates — not API compatibility.
+
+> **Status: foundation only.** Resource model, tolerations and the scheduling predicates
+> exist and are tested. The controllers, the simulator, the API and the CLI are not built
+> yet. See [the plan](docs/PLAN.md).
+
+## Run the tests
+
+```bash
+make setup
+make check
+```

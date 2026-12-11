@@ -1,0 +1,13 @@
+# Scenario defaults for the simulator. Real clusters are configured through the API.
+[node]
+count = 3
+cpu_millis = 4000
+memory_bytes = 8_589_934_592  # 8 GiB
+
+[deployment]
+replicas = 3
+max_surge = 1
+max_unavailable = 0
+
+[simulator]
+seed = 42
